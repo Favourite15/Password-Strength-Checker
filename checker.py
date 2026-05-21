@@ -1,29 +1,67 @@
-import getpass
+import streamlit as st
 
-password = getpass.getpass("Enter your password here: ")
+st.set_page_config(
+    page_title="Password Strength Checker",
+    page_icon="🔐",
+    layout="centered"
+)
 
-score = 0
+st.title("🔐 Password Strength Checker")
+st.write("Check how strong your password is.")
 
-if len(password) >= 8:
-    score += 1
+common_passwords = [
+    "password",
+    "123456",
+    "qwerty",
+    "admin",
+    "welcome",
+    "letmein"
+]
 
-if any(char.isupper() for char in password):
-    score += 1
+password = st.text_input("Enter your password", type="password")
 
-if any(char.islower() for char in password):
-    score += 1
+if password:
+    score = 0
+    feedback = []
 
-if any(char.isdigit() for char in password):
-    score += 1
+    if password.lower() in common_passwords:
+        st.error("🚨 Extremely Weak: Common password detected!")
+    else:
+        if len(password) >= 8:
+            score += 1
+        else:
+            feedback.append("Use at least 8 characters")
 
-if any(not char.isalnum() for char in password):
-    score += 1
+        if any(char.isupper() for char in password):
+            score += 1
+        else:
+            feedback.append("Add an uppercase letter")
 
-if score <= 2:
-    print("Weak password")
+        if any(char.islower() for char in password):
+            score += 1
+        else:
+            feedback.append("Add a lowercase letter")
 
-elif score <= 4:
-    print("Medium password")
+        if any(char.isdigit() for char in password):
+            score += 1
+        else:
+            feedback.append("Add a number")
 
-else:
-    print("Strong password!")
+        if any(not char.isalnum() for char in password):
+            score += 1
+        else:
+            feedback.append("Add a special character")
+
+        st.progress(score / 5)
+
+        if score <= 2:
+            st.error("❌ Weak Password")
+        elif score <= 4:
+            st.warning("⚠️ Medium Password")
+        else:
+            st.success("✅ Strong Password")
+
+        if feedback:
+            st.subheader("Suggestions to Improve")
+            for item in feedback:
+                st.write(f"• {item}")
